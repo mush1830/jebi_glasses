@@ -6,13 +6,15 @@ import kotlin.math.sqrt
 object EmbeddingMatcher {
 
     /**
-     * Still not tuned against a real labeled test set — this is a seesaw between false
-     * accepts (stranger matched as a member) and false rejects (member not recognized), and
-     * moving it only trades one for the other. Lowered from 0.45 to address reported false
-     * rejects; if false accepts reappear, that's expected — move it back up rather than
-     * treating either direction as strictly "better".
+     * RESET, not carried over — the embedding model changed (buffalo_sc -> the Apache-2.0
+     * MobileFaceNet_TF model), so similarity scores live in a different space and every
+     * prior tuning session (0.7 -> 0.45 -> 0.35) no longer applies. This is a fresh, untested
+     * starting guess. It's a seesaw between false accepts (stranger matched as a member) and
+     * false rejects (member not recognized) — moving it only trades one for the other, so
+     * re-tune empirically against real test photos rather than assuming either direction is
+     * strictly "better".
      */
-    const val DEFAULT_THRESHOLD = 0.35f
+    const val DEFAULT_THRESHOLD = 0.5f
 
     fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
         if (a.size != b.size) return 0f

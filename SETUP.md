@@ -43,12 +43,12 @@ service firebase.storage {
 
 `app/src/main/assets/mobilefacenet.tflite`에 모델이 이미 포함되어 있어 별도로 받으실 필요 없습니다.
 
-- 현재 모델: **InsightFace buffalo_sc**(`w600k_mbf`, MobileFaceNet 구조 + ArcFace 학습) — 원본은 ONNX로만 배포되어 직접 TFLite로 변환(float16)했고, 원본 ONNX 출력과 코사인 유사도 1.0(float32)/0.99999(float16)로 수치 검증까지 마쳤습니다
-- 입력 112×112, 출력 **512차원** — 이전 모델(192차원)과 임베딩 공간이 달라 호환되지 않으므로, **기존에 등록한 구성원은 모두 다시 등록해야 합니다**
-- 유사도 임계값(`EmbeddingMatcher.DEFAULT_THRESHOLD`)을 0.7 → 0.45로 낮춰뒀는데, 이건 어림값일 뿐 실측 데이터로 재조정이 꼭 필요합니다
+- 현재 모델: **sirius-ai/MobileFaceNet_TF**의 사전학습 체크포인트(`MobileFaceNet_9925_9680.pb`, LFW 99.4%+) — 이 저장소는 **Apache-2.0 라이선스**를 저장소 전체(코드+`pretrained_model/` 포함)에 적용하고 있어, InsightFace buffalo 계열과 달리 모델 가중치 사용에 별도 제한이 없습니다. 원본 TensorFlow frozen graph를 TFLite(float16)로 직접 변환했고, 원본 그래프 출력과 코사인 유사도 ~1.0(float32)/~0.99997(float16)로 수치 검증까지 마쳤습니다
+- 입력 112×112, 출력 **128차원** — 이전 모델(buffalo_sc, 512차원)과 임베딩 공간이 완전히 달라 호환되지 않으므로, **기존에 등록한 구성원은 모두 다시 등록해야 합니다**
+- 유사도 임계값(`EmbeddingMatcher.DEFAULT_THRESHOLD`)을 모델 교체에 맞춰 0.5로 리셋했습니다 — 이전 모델에서 튜닝했던 값(0.35~0.45)은 임베딩 공간이 달라져서 더 이상 의미 없고, 처음부터 다시 실측 조정이 필요합니다
 - 다른 모델로 바꾸고 싶으면 `FaceEmbeddingModel.kt`의 `INPUT_SIZE`/`EMBEDDING_SIZE`/`MODEL_FILE`/`MODEL_TAG` 상수만 바꾸면 됩니다
 
-**⚠️ 라이선스 — 반드시 확인하세요**: InsightFace 공식 README에 명시된 바로, buffalo 계열을 포함한 사전학습 모델 가중치는 **"non-commercial research purposes only"**(비상업적 연구 목적으로만 사용 가능)입니다. 코드(MIT)와 달리 모델 가중치 자체는 상업적 이용이 제한되어 있어서, 지금 단계(내부 MVP/데모)는 문제없지만 **실제 스마트 글라스 제품으로 출시하기 전에는 반드시** InsightFace 측(recognition-oss-pack@insightface.ai)에 상업 라이선스를 문의하거나, 라이선스 제약이 없는 다른 모델로 교체해야 합니다.
+**라이선스**: Apache-2.0이라 상업적 이용에 제약이 없고, 저장소를 Public으로 공개해도 문제없습니다. 다만 이 모델 역시 (다른 대부분의 공개 얼굴인식 모델처럼) 대규모 공개 얼굴 데이터셋으로 학습되어 있어 — 실제 제품으로 출시하기 전에는 라이선스와 별개로 생체정보 처리에 대한 개인정보보호법(국내는 개인정보보호법상 생체인식정보는 민감정보로 별도 동의 필요) 검토는 항상 필요합니다.
 
 ## 4. Firebase App Distribution (팀원 테스트 배포)
 
@@ -75,5 +75,5 @@ service firebase.storage {
 1. 등록 화면에서 팀원 2~3명 사진+정보 등록 → Firebase 콘솔에서 Firestore 문서와 Storage 사진이 올라갔는지 확인
 2. 인식 화면에서 후면 카메라로 등록된 사람을 비춰 이름/정보가 얼굴 옆에 뜨는지, 움직여도 따라오는지 확인
 3. 등록 안 된 사람을 비췄을 때 아무것도 안 뜨는지 확인
-4. `EmbeddingMatcher.DEFAULT_THRESHOLD`(현재 0.45, 어림값)가 오탐/미탐이 있으면 실측 데이터로 조정
+4. `EmbeddingMatcher.DEFAULT_THRESHOLD`(현재 0.5, 어림값)가 오탐/미탐이 있으면 실측 데이터로 조정
 5. (기존에 구버전 모델로 등록한 구성원이 있다면) 전부 삭제 후 재등록
